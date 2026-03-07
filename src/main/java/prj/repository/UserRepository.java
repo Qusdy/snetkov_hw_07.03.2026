@@ -1,23 +1,7 @@
 package prj.repository;
 
-import org.hibernate.SessionFactory;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.repository.JpaRepository;
 import prj.model.User;
-import java.util.List;
 
-@Repository
-public class UserRepository {
-    private final SessionFactory sessionFactory;
-
-    public UserRepository(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
-    }
-
-    @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return sessionFactory.getCurrentSession()
-                .createQuery("from User", User.class)
-                .getResultList();
-    }
+public interface UserRepository extends JpaRepository<User, Long> {
 }

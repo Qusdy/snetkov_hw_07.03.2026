@@ -1,18 +1,18 @@
 package prj.configuration;
 
 import com.zaxxer.hikari.HikariDataSource;
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.Hibernate;
-import org.hibernate.SessionFactory;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor;
 import org.springframework.orm.jpa.vendor.Database;
@@ -27,7 +27,9 @@ import java.util.Properties;
 @Configuration
 @PropertySource("classpath:persistence.properties")
 @EnableTransactionManagement
+@EnableJpaRepositories("prj.repository")
 public class PersistenceConfig implements EnvironmentAware {
+
     private Environment environment;
 
     @Override
@@ -55,15 +57,18 @@ public class PersistenceConfig implements EnvironmentAware {
     }
 
     @Bean
-    public EntityManagerFactory entityManagerFactory(DataSource dataSource) {
-
+    public EntityManagerFactory entityManagerFactory(DataSource dataSource, HibernateJpaVendorAdapter jpaVendorAdapter) {
         LocalContainerEntityManagerFactoryBean entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
-        entityManagerFactory.setJpaVendorAdapter(jpaVendorAdapter());
+        entityManagerFactory.setJpaVendorAdapter(jpaVendorAdapter);
         entityManagerFactory.setPackagesToScan("prj");
         entityManagerFactory.setDataSource(dataSource);
         entityManagerFactory.afterPropertiesSet();
-
         return entityManagerFactory.getObject();
+    }
+
+    @Bean
+    public PlatformTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {
+        return new JpaTransactionManager(entityManagerFactory);
     }
 
     @Bean
@@ -74,21 +79,5 @@ public class PersistenceConfig implements EnvironmentAware {
     @Bean
     public PersistenceAnnotationBeanPostProcessor persistenceAnnotationBeanPostProcessor() {
         return new PersistenceAnnotationBeanPostProcessor();
-    }
-
-    @Bean
-    public LocalSessionFactoryBean sessionFactory(DataSource dataSource){
-        LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
-        sessionFactory.setDataSource(dataSource);
-        sessionFactory.setPackagesToScan("prj");
-        Properties properties = new Properties();
-        properties.setProperty("hibernate.dialect", environment.getProperty("hibernate.dialect"));
-        sessionFactory.setHibernateProperties(properties);
-        return sessionFactory ;
-    }
-
-    @Bean
-    public PlatformTransactionManager transactionManager(LocalSessionFactoryBean factory) {
-        return new HibernateTransactionManager(factory.getObject());
     }
 }
