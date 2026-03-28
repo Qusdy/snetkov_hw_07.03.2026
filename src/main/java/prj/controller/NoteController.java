@@ -10,7 +10,7 @@ import prj.model.Note;
 import prj.model.User;
 import prj.repository.NoteRepository;
 import prj.repository.UserRepository;
-import prj.service.CustomerUserDetails;
+import prj.security.CustomerUserDetails;
 
 import java.util.List;
 import java.util.stream.Collectors;

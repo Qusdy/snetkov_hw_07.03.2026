@@ -1,12 +1,15 @@
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255),
-    password VARCHAR(255) NOT NULL
+    name VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    enabled BOOLEAN DEFAULT FALSE,
+    verification_code VARCHAR(255)
     );
 
 CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL UNIQUE
     );
 
 CREATE TABLE IF NOT EXISTS user_role (
@@ -27,10 +30,12 @@ CREATE TABLE IF NOT EXISTS note (
     FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+-- Вставка ролей
 INSERT INTO roles (name) VALUES
-                             ('ROLE_USER'),
-                             ('ROLE_ADMIN');
+     ('ROLE_USER'),
+     ('ROLE_ADMIN')
+ON CONFLICT (name) DO NOTHING;
 
-INSERT INTO users(name, password) VALUES ('admin', '$2a$12$/Cubt3.LRX/wNn2X4XGF6OowUPvTH64zVNoyimVHU1jzx1jVYDKp2');
+INSERT INTO users(name, password, email, enabled) VALUES ('admin', '$2a$12$/Cubt3.LRX/wNn2X4XGF6OowUPvTH64zVNoyimVHU1jzx1jVYDKp2', '*@gmail.com', true);
 
 INSERT INTO user_role(user_id, role_id) VALUES (1, 2);

@@ -1,4 +1,4 @@
-package prj.service;
+package prj.security;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -6,7 +6,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import prj.model.User;
 
 import java.util.Collection;
-import java.util.List;
 
 public class CustomerUserDetails implements UserDetails {
     private User user;
@@ -29,5 +28,10 @@ public class CustomerUserDetails implements UserDetails {
     @Override
     public String getUsername() {
         return user.getName();
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return user.isEnabled();
     }
 }

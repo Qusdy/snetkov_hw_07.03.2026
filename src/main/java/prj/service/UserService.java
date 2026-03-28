@@ -1,24 +1,32 @@
 package prj.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import prj.dto.CreateUserDto;
 import prj.dto.UserDto;
+import prj.model.Role;
 import prj.model.User;
+import prj.repository.RoleRepository;
 import prj.repository.UserRepository;
-import prj.repository.UserRepositoryHibernate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class UserService {
-//    private final UserRepositoryHibernate userRepository;
     private UserRepository userRepositoryJpa;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final SenderMailService senderMailService;
 
-    public UserService(UserRepository repository) {
-//        this.userRepository = userRepository;
-        this.userRepositoryJpa = repository;
+    public UserService(UserRepository userRepositoryJpa, RoleRepository roleRepository, PasswordEncoder passwordEncoder, SenderMailService senderMailService) {
+        this.userRepositoryJpa = userRepositoryJpa;
+        this.roleRepository = roleRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.senderMailService = senderMailService;
     }
 
     @Transactional(readOnly = true)
@@ -61,5 +69,42 @@ public class UserService {
     @Transactional
     public void deleteUserById(Long id) {
         userRepositoryJpa.deleteById(id);
+    }
+
+    @Transactional
+    public void registerNewUser(String username, String rawPassword, String email) {
+        if (userRepositoryJpa.findByName(username) != null) {
+            throw new IllegalArgumentException("Пользователь с таким именем уже существует");
+        }
+
+        Role userRole = roleRepository.findByName("ROLE_USER")
+                .orElseThrow(() -> new RuntimeException("Роль USER не найдена в БД"));
+
+        User user = new User(username, email, UUID.randomUUID().toString(), passwordEncoder.encode(rawPassword), List.of(userRole));
+
+        userRepositoryJpa.save(user);
+        senderMailService.sendVerificationEmail(user);
+    }
+
+    @Transactional
+    public boolean verifyUser(String code) {
+        Optional<User> userOptional = userRepositoryJpa.findByVerificationCode(code);
+
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            if (!user.isEnabled()) {
+                user.setEnabled(true);
+                user.setVerificationCode(null);
+                userRepositoryJpa.save(user);
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    @Transactional
+    public void registerNewUser(CreateUserDto createUserDto) {
+        registerNewUser(createUserDto.email(), createUserDto.password(), createUserDto.email());
     }
 }

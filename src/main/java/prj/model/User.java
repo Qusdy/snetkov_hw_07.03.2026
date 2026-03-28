@@ -15,8 +15,16 @@ public class User {
     @Column
     private String name;
 
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    private String verificationCode;
+
     @Column(nullable = false)
     private String password;
+
+    @Column(nullable = false)
+    private boolean enabled;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -25,6 +33,17 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id")
     )
     private List<Role> roles;
+
+    public User() {
+    }
+
+    public User(String name, String email, String verificationCode, String password, List<Role> roles) {
+        this.name = name;
+        this.email = email;
+        this.verificationCode = verificationCode;
+        this.password = password;
+        this.roles = roles;
+    }
 
     public void setPassword(String password) {
         this.password = password;
@@ -56,5 +75,29 @@ public class User {
 
     public String getName() {
         return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    public void setVerificationCode(String verificationCode) {
+        this.verificationCode = verificationCode;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 }
