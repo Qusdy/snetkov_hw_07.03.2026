@@ -1,0 +1,93 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="user (generated)" id="1775285984944-1">
+        <createTable tableName="users">
+            <column autoIncrement="true" name="id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="users_pkey"/>
+            </column>
+            <column name="username" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="USER" name="role" type="VARCHAR(20)"/>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-2">
+        <createTable tableName="plants">
+            <column autoIncrement="true" name="id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="plants_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="danger_level" type="INTEGER"/>
+            <column name="description" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="safety_info" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image_url" type="VARCHAR(300)"/>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-3">
+        <createTable tableName="comments">
+            <column autoIncrement="true" name="id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="comments_pkey"/>
+            </column>
+            <column name="user_id" type="INTEGER"/>
+            <column name="plant_id" type="INTEGER"/>
+            <column name="text" type="VARCHAR(500)"/>
+            <column defaultValueComputed="CURRENT_TIMESTAMP" name="created_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-4">
+        <createTable tableName="tags">
+            <column autoIncrement="true" name="id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="tags_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="color" type="VARCHAR(10)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-5">
+        <addUniqueConstraint columnNames="username" constraintName="users_username_key" tableName="users"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-6">
+        <addUniqueConstraint columnNames="name" constraintName="plants_name_key" tableName="plants"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-7">
+        <addUniqueConstraint columnNames="name" constraintName="tags_name_key" tableName="tags"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-8">
+        <createTable tableName="plant_tags">
+            <column name="plant_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="plant_tags_pkey"/>
+            </column>
+            <column name="tag_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="plant_tags_pkey"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-9">
+        <addForeignKeyConstraint baseColumnNames="plant_id" baseTableName="comments" constraintName="comments_plant_id_fkey" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="plants" validate="true"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-10">
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="comments" constraintName="comments_user_id_fkey" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="users" validate="true"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-11">
+        <addForeignKeyConstraint baseColumnNames="plant_id" baseTableName="plant_tags" constraintName="plant_tags_plant_id_fkey" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="plants" validate="true"/>
+    </changeSet>
+    <changeSet author="user (generated)" id="1775285984944-12">
+        <addForeignKeyConstraint baseColumnNames="tag_id" baseTableName="plant_tags" constraintName="plant_tags_tag_id_fkey" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="tags" validate="true"/>
+    </changeSet>
+</databaseChangeLog>
