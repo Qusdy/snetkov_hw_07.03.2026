@@ -1,38 +1,41 @@
-CREATE TABLE users (
-                       id SERIAL PRIMARY KEY,
-                       username VARCHAR(50) UNIQUE NOT NULL,
-                       password_hash VARCHAR(255) NOT NULL,
-                       role VARCHAR(20) DEFAULT 'USER',
-                       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+CREATE TABLE IF NOT EXISTS users (
+                                     id SERIAL PRIMARY KEY,
+                                     name VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    enabled BOOLEAN DEFAULT FALSE,
+    verification_code VARCHAR(255)
+    );
 
-CREATE TABLE plants (
-                        id SERIAL PRIMARY KEY,
-                        name VARCHAR(100) UNIQUE NOT NULL,
-                        category VARCHAR(50) NOT NULL,
-                        danger_level INTEGER CHECK (danger_level BETWEEN 1 AND 5),
-                        description TEXT NOT NULL,
-                        safety_info TEXT NOT NULL,
-                        image_url VARCHAR(300),
-                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+CREATE TABLE IF NOT EXISTS roles (
+                                     id SERIAL PRIMARY KEY,
+                                     name VARCHAR(255) NOT NULL UNIQUE
+    );
 
-CREATE TABLE comments (
-                          id SERIAL PRIMARY KEY,
-                          user_id INTEGER REFERENCES users(id),
-                          plant_id INTEGER REFERENCES plants(id),
-                          text VARCHAR(500),
-                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+CREATE TABLE IF NOT EXISTS user_role (
+                                         user_id BIGINT NOT NULL,
+                                         role_id BIGINT NOT NULL,
+                                         PRIMARY KEY (user_id, role_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+    );
 
-CREATE TABLE tags (
-                      id SERIAL PRIMARY KEY,
-                      name VARCHAR(50) UNIQUE NOT NULL,
-                      color VARCHAR(10)
-);
+CREATE TABLE IF NOT EXISTS note (
+                                    id SERIAL PRIMARY KEY,
+                                    title VARCHAR(255),
+    content TEXT,
+    created_at TIMESTAMP,
+    is_public BOOLEAN NOT NULL DEFAULT false,
+    author_id BIGINT,
+    FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+    );
 
-CREATE TABLE plant_tags (
-                            plant_id INTEGER NOT NULL REFERENCES plants(id),
-                            tag_id INTEGER NOT NULL REFERENCES tags(id),
-                            PRIMARY KEY (plant_id, tag_id)
-);
+-- Вставка ролей
+INSERT INTO roles (name) VALUES
+                             ('ROLE_USER'),
+                             ('ROLE_ADMIN')
+    ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO users(name, password, email, enabled) VALUES ('admin', '$2a$12$/Cubt3.LRX/wNn2X4XGF6OowUPvTH64zVNoyimVHU1jzx1jVYDKp2', '*@gmail.com', true);
+
+INSERT INTO user_role(user_id, role_id) VALUES (1, 2);
