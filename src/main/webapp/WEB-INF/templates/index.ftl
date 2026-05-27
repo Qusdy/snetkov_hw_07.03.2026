@@ -10,6 +10,9 @@
 <a href="/register">Register</a><br>
 <a href="/notes">My Notes</a><br>
 <a href="/notes/create">Create Note</a><br>
-<a href="/logout">Logout</a>
+<a href="/logout">Logout</a><br>
+<a href="/chat">chat</a><br>
+<a href="/chat/public">chat public</a><br>
+<a href="/admin/messages">admin rest с сообщениями</a><br>
 </body>
 </html>

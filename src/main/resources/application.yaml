@@ -1,6 +1,12 @@
 server:
   port: 8080
 
+jwt:
+  access:
+    token:
+  refresh:
+    token:
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/oris

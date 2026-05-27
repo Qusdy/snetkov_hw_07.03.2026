@@ -30,6 +30,8 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index", "/register", "/notes/public", "/login", "/verification").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                         .requestMatchers("/hello", "/notes/**").hasRole("USER")
+                        .requestMatchers("/chat/public").permitAll()
+                        .requestMatchers("/chat/**", "/ws/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -48,7 +50,12 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/admin/**")
+                        .ignoringRequestMatchers("/admin/**", "/ws/**")
+                )
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.sendRedirect("/access-denied");
+                        })
                 );
 
         return http.build();

@@ -36,6 +36,6 @@ INSERT INTO roles (name) VALUES
                              ('ROLE_ADMIN')
     ON CONFLICT (name) DO NOTHING;
 
-INSERT INTO users(name, password, email, enabled) VALUES ('admin', '$2a$12$/Cubt3.LRX/wNn2X4XGF6OowUPvTH64zVNoyimVHU1jzx1jVYDKp2', '*@gmail.com', true);
+INSERT INTO users(name, password, email, enabled) VALUES ('admin', '$2a$12$/Cubt3.LRX/wNn2X4XGF6OowUPvTH64zVNoyimVHU1jzx1jVYDKp2', '*@gmail.com', true); -- admin admin
 
 INSERT INTO user_role(user_id, role_id) VALUES (1, 2);

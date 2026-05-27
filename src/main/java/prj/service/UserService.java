@@ -81,9 +81,10 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Роль USER не найдена в БД"));
 
         User user = new User(username, email, UUID.randomUUID().toString(), passwordEncoder.encode(rawPassword), List.of(userRole));
-
+        user.setEnabled(true);
         userRepositoryJpa.save(user);
-        senderMailService.sendVerificationEmail(user);
+
+//        senderMailService.sendVerificationEmail(user);
     }
 
     @Transactional
